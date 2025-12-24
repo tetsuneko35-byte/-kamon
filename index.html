@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>自分だけの「家紋」メーカー | KAMON Design Tool</title>
+
+    <style>
+
+        :root {
+
+            --bg-color: #f4f1de;
+
+            --main-color: #3d405b;
+
+            --accent-color: #e07a5f;
+
+            --panel-bg: #ffffff;
+
+        }
+
+        body {
+
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+
+            background-color: var(--bg-color);
+
+            color: var(--main-color);
+
+            margin: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            min-height: 100vh;
+
+        }
+
+        header { padding: 2rem 1rem; text-align: center; }
+
+        h1 { font-size: 1.8rem; letter-spacing: 0.2rem; border-bottom: 2px solid var(--main-color); display: inline-block; margin-bottom: 10px; }
+
+        .container {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+
+            gap: 2rem;
+
+            max-width: 1100px;
+
+            padding: 1rem;
+
+            margin-bottom: 2rem;
+
+        }
+
+        .canvas-area {
+
+            background: var(--panel-bg);
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+            border-radius: 8px;
+
+            padding: 20px;
+
+            position: sticky;
+
+            top: 20px;
+
+        }
+
+        #kamonCanvas { border: 1px solid #eee; background-color: #fff; max-width: 100%; height: auto; }
+
+        .controls {
+
+            background: var(--panel-bg);
+
+            padding: 1.5rem;
+
+            border-radius: 8px;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+            width: 320px;
+
+        }
+
+        .control-group { margin-bottom: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.8rem; }
+
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; font-size: 0.85rem; }
+
+        select, input[type="range"], input[type="color"], input[type="text"] { width: 100%; box-sizing: border-box; padding: 5px; }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0.5rem; }
+
+        button { padding: 0.8rem; border: none; border-radius: 4px; background-color: var(--main-color); color: white; cursor: pointer; font-weight: bold; transition: 0.2s; }
+
+        button:hover { opacity: 0.9; }
+
+        .secondary { background-color: #888; }
+
+        .download { background-color: #2d6a4f; grid-column: span 2; }
+
+        .add-text { background-color: #5b3d57; grid-column: span 2; }
+
+        .ad-container { margin: 2rem 0; text-align: center; }
+
+        footer { width: 100%; background: #eee; margin-top: auto; padding: 2rem 0; font-size: 0.8rem; }
+
+        .footer-content { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        .policy-box { background: #fff; padding: 1.5rem; border-radius: 5px; border: 1px solid #ddd; }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>自分だけの「家紋」メーカー</h1>
+
+    <p>図形と文字を組み合わせて、唯一無二の和風ロゴを</p>
+
+</header>
+
+<div class="container">
+
+    <div class="canvas-area">
+
+        <canvas id="kamonCanvas" width="500" height="500"></canvas>
+
+    </div>
+
+    <div class="controls">
+
+        <div class="control-group">
+
+            <label>1. 図形を追加</label>
+
+            <select id="shapeType">
+
+                <option value="circle">円 (丸)</option>
+
+                <option value="ring">輪 (外枠)</option>
+
+                <option value="square">正方形 (角)</option>
+
+                <option value="diamond">菱形 (ひし)</option>
+
+                <option value="hexagon">六角形 (亀甲)</option>
+
+                <option value="star">五芒星 (桔梗)</option>
+
+                <option value="sakura">桜 (さくら)</option>
+
+            </select>
+
+            <button onclick="addShape()" style="width:100%; margin-top:10px;">図形を重ねる</button>
+
+        </div>
+
+        <div class="control-group">
+
+            <label>2. 文字を追加</label>
+
+            <input type="text" id="textInput" placeholder="一文字入力 (例: 侍)" maxlength="2">
+
+            <select id="fontStyle" style="margin-top:5px;">
+
+                <option value="serif">明朝体 (筆風)</option>
+
+                <option value="sans-serif">ゴシック体</option>
+
+            </select>
+
+            <button onclick="addText()" class="add-text" style="margin-top:10px;">文字を書き込む</button>
+
+        </div>
+
+        <div class="control-group">
+
+            <label>色 / サイズ / 回転</label>
+
+            <input type="color" id="colorPicker" value="#3d405b">
+
+            <input type="range" id="sizeSlider" min="10" max="450" value="120">
+
+            <input type="range" id="rotateSlider" min="0" max="360" value="0">
+
+        </div>
+
+        <div class="btn-group">
+
+            <button class="secondary" onclick="clearCanvas()">リセット</button>
+
+            <button class="download" onclick="downloadCanvas()">画像を保存する</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="ad-container">
+
+    <a href="https://px.a8.net/svt/ejp?a8mat=45FY5Z+44UE0I+25KS+6EU6P" rel="nofollow">
+
+        <img border="0" width="300" height="250" src="https://www21.a8.net/svt/bgt?aid=251006903250&wid=001&eno=01&mid=s00000010054001077000&mc=1">
+
+    </a>
+
+    <img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=45FY5Z+44UE0I+25KS+6EU6P">
+
+</div>
+
+<footer>
+
+    <div class="footer-content">
+
+        <div class="policy-box">
+
+            <h3>プライバシーポリシー</h3>
+
+            <p>当ツールはブラウザのみで完結し、サーバーにデータを保存しません。広告配信（A8.net）にCookieを使用する場合があります。詳細はブラウザ設定をご確認ください。</p>
+
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem;">&copy; 2024 家紋デザインメーカー</p>
+
+    </div>
+
+</footer>
+
+<script>
+
+    const canvas = document.getElementById('kamonCanvas');
+
+    const ctx = canvas.getContext('2d');
+
+    
+
+    function initCanvas() {
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    }
+
+    // 共通の描画設定を取得
+
+    function getSettings() {
+
+        return {
+
+            color: document.getElementById('colorPicker').value,
+
+            size: parseInt(document.getElementById('sizeSlider').value),
+
+            rotate: parseInt(document.getElementById('rotateSlider').value),
+
+            centerX: canvas.width / 2,
+
+            centerY: canvas.height / 2
+
+        };
+
+    }
+
+    function addShape() {
+
+        const s = getSettings();
+
+        const shape = document.getElementById('shapeType').value;
+
+        
+
+        ctx.save();
+
+        ctx.translate(s.centerX, s.centerY);
+
+        ctx.rotate((s.rotate * Math.PI) / 180);
+
+        ctx.fillStyle = s.color;
+
+        ctx.strokeStyle = s.color;
+
+        ctx.lineWidth = 12;
+
+        ctx.lineJoin = "round";
+
+        ctx.beginPath();
+
+        if (shape === 'circle') ctx.arc(0, 0, s.size / 2, 0, Math.PI * 2), ctx.fill();
+
+        else if (shape === 'ring') ctx.arc(0, 0, (s.size / 2) - 6, 0, Math.PI * 2), ctx.stroke();
+
+        else if (shape === 'square') ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size);
+
+        else if (shape === 'diamond') {
+
+            ctx.moveTo(0, -s.size / 1.8); ctx.lineTo(s.size / 1.5, 0);
+
+            ctx.lineTo(0, s.size / 1.8); ctx.lineTo(-s.size / 1.5, 0);
+
+            ctx.closePath(); ctx.fill();
+
+        }
+
+        else if (shape === 'hexagon') {
+
+            for (let i = 0; i < 6; i++) {
+
+                const angle = (i * 60 * Math.PI) / 180;
+
+                const x = (s.size / 2) * Math.cos(angle);
+
+                const y = (s.size / 2) * Math.sin(angle);
+
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+
+            }
+
+            ctx.closePath(); ctx.stroke();
+
+        }
+
+        else if (shape === 'star') {
+
+            for (let i = 0; i < 10; i++) {
+
+                const r = (i % 2 === 0) ? s.size / 2 : s.size / 5;
+
+                const angle = (i * 36 * Math.PI) / 180 - Math.PI / 2;
+
+                if (i === 0) ctx.moveTo(r * Math.cos(angle), r * Math.sin(angle));
+
+                else ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+
+            }
+
+            ctx.closePath(); ctx.fill();
+
+        }
+
+        else if (shape === 'sakura') {
+
+            for (let i = 0; i < 5; i++) {
+
+                ctx.save(); ctx.rotate((i * 72 * Math.PI) / 180); ctx.beginPath(); ctx.moveTo(0, 0);
+
+                ctx.bezierCurveTo(-s.size/2.5, -s.size/2.5, -s.size/5, -s.size/1.2, 0, -s.size/1.4);
+
+                ctx.bezierCurveTo(s.size/5, -s.size/1.2, s.size/2.5, -s.size/2.5, 0, 0);
+
+                ctx.fill(); ctx.restore();
+
+            }
+
+        }
+
+        ctx.restore();
+
+    }
+
+    function addText() {
+
+        const s = getSettings();
+
+        const text = document.getElementById('textInput').value;
+
+        const font = document.getElementById('fontStyle').value;
+
+        if (!text) return;
+
+        ctx.save();
+
+        ctx.translate(s.centerX, s.centerY);
+
+        ctx.rotate((s.rotate * Math.PI) / 180);
+
+        ctx.fillStyle = s.color;
+
+        ctx.textAlign = "center";
+
+        ctx.textBaseline = "middle";
+
+        // 筆っぽさを出すためにBold、明朝体を選択できるように
+
+        ctx.font = `bold ${s.size}px ${font === 'serif' ? '"Hiragino Mincho ProN", "MS Mincho", serif' : 'sans-serif'}`;
+
+        ctx.fillText(text, 0, 0);
+
+        ctx.restore();
+
+    }
+
+    function clearCanvas() { if(confirm("消去しますか？")) { ctx.clearRect(0, 0, canvas.width, canvas.height); initCanvas(); } }
+
+    function downloadCanvas() { const link = document.createElement('a'); link.download = 'kamon.png'; link.href = canvas.toDataURL(); link.click(); }
+
+    initCanvas();
+
+</script>
+
+</body>
+
+</html>
